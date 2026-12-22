@@ -770,63 +770,24 @@ select {
   }
 }
 
-:root {
-  --primary: #37674d;
-  --dark: #183c2e;
-  --background: #f6f8ef;
-  --ink: #243e2f;
-  --surface: #e1ebdd;
-  --muted: #4e6758;
-  --button-text: #fff;
-}
-.central {
-  --button-radius: 7px;
-  --image-radius: 16px;
-  --card-radius: 8px;
-}
-.central h1,
-.central h2 {
-  font-family: var(--serif), Georgia, serif;
-  font-weight: 650;
-}
-.central .hero-inner {
-  grid-template-columns: 0.95fr 1fr;
-  gap: clamp(2rem, 6vw, 6rem);
-}
-.central-hero {
-  background: linear-gradient(90deg, #dfebda 0%, #f6f8ef 72%);
-}
-.central-hero .photo {
-  border: 5px solid #fff;
-}
-.central .features {
-  background: #e1ebdd;
-}
-.central-note {
-  background: #edf1e6;
-}
-.central .offer-card {
-  border-left: 4px solid #37674d;
-}
-.central .offer-grid {
-  grid-template-columns: repeat(2, 1fr);
-}
-@media (max-width: 700px) {
-  .central .offer-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.info-stack {
+/* Blocos auxiliares de estrutura (cada tema os personaliza abaixo) */
+.info-stack,
+.pickup-flow,
+.clinical-list {
   display: grid;
   gap: 1rem;
 }
-.info-stack > div {
+.info-stack > div,
+.pickup-flow > div,
+.clinical-list > div {
   padding: 1.2rem;
   border: 1px solid color-mix(in srgb, var(--ink) 17%, transparent);
   border-radius: var(--card-radius, 14px);
-  background: var(--background);
+  background: var(--card-bg, var(--background));
 }
-.info-stack p {
+.info-stack p,
+.pickup-flow p,
+.clinical-list p {
   margin-top: 0.5rem;
   color: var(--muted);
 }
@@ -846,18 +807,274 @@ select {
   .editorial {
     grid-template-columns: 1fr;
   }
-  .hero-inner:has(> .photo:first-child) > .hero-copy {
-    grid-row: 1;
+}
+
+footer .btn.btn-secondary {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+  box-shadow: none;
+}
+footer .btn.btn-secondary:hover {
+  background: transparent;
+  color: inherit;
+  transform: none;
+  text-decoration: underline;
+}
+
+/* Menu do celular: abre com mola a partir do botão e os links entram em cascata;
+   o link atual vira uma pílula (mesmo recurso de "rótulo que se expande" do app de orçamentos). */
+@media (max-width: 700px) {
+  nav {
+    --mola: cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+    transform-origin: top right;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease-in,
+      visibility 0s;
   }
-  .hero-inner:has(> .photo:first-child) > .photo {
-    grid-row: 2;
+  nav.open {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.45s var(--mola),
+      visibility 0s;
+  }
+  nav a {
+    border-bottom: 0;
+    border-radius: 999px;
+    padding: 0.7rem 1rem;
+    opacity: 0;
+    transform: translateX(-12px);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease,
+      background-color 0.25s ease;
+  }
+  nav.open a {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease calc(var(--i, 0) * 55ms + 80ms),
+      transform 0.45s var(--mola) calc(var(--i, 0) * 55ms + 80ms),
+      background-color 0.25s ease;
+  }
+  nav a:nth-child(2) { --i: 1; }
+  nav a:nth-child(3) { --i: 2; }
+  nav a:nth-child(4) { --i: 3; }
+  nav a:nth-child(5) { --i: 4; }
+  nav a:nth-child(6) { --i: 5; }
+  nav a[aria-current="page"] {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+  nav a:active {
+    transform: scale(0.97);
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  nav,
+  nav.open,
+  nav a,
+  nav.open a {
+    transition: none;
+    transform: none;
   }
 }
 
+/* Central Park Pets — veterinária e estética: floresta, lima e menta.
+   Assinatura: cantos em folha (dois cantos opostos arredondados) e fundo curvo. */
+:root {
+  --primary: #1f5a3a;
+  --dark: #0f2a1f;
+  --background: #f0f6ea;
+  --ink: #12281d;
+  --surface: #dcead2;
+  --muted: #3f5a4b;
+  --button-text: #fff;
+  --lima: #c8f169;
+}
+.central {
+  --button-radius: 999px;
+  --image-radius: 0 140px 0 140px;
+  --card-radius: 0 44px 0 44px;
+  --icon-radius: 0 16px 0 16px;
+  --footer-bg: #0f2a1f;
+  --card-bg: #fff;
+}
+.central h1,
+.central h2,
+.central h3,
+.central .brand strong {
+  font-family: var(--serif), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.central h1 {
+  font-size: clamp(2.9rem, 6.2vw, 5.6rem);
+  line-height: 1;
+  max-width: 12ch;
+}
+.central h2 {
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+}
+.central h3 {
+  font-size: 1.35rem;
+}
+.central .eyebrow {
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.central .btn {
+  font-weight: 700;
+}
+.central .demo-notice {
+  background: #071a12;
+}
+.central header {
+  background: var(--background);
+  border-bottom: 0;
+}
+.central .brand-mark {
+  border-radius: 0 16px 0 16px;
+  font-family: var(--serif);
+}
+
+/* Hero em floresta com fundo curvo */
+.central-hero {
+  --ink: #f0f6ea;
+  --muted: #c9ddc4;
+  --primary: var(--lima);
+  --button-text: #0f2a1f;
+  background: var(--dark);
+  color: #f0f6ea;
+  border-radius: 0 0 50% 50% / 0 0 72px 72px;
+}
+.central-hero .hero-inner {
+  grid-template-columns: 0.9fr 1.1fr;
+  padding-bottom: 6rem;
+}
+.central-hero .photo {
+  box-shadow: -14px 14px 0 var(--primary);
+  margin: 0 14px 14px 0;
+}
+.central-hero .photo img {
+  aspect-ratio: 5 / 6;
+}
+.central-hero .btn-secondary {
+  border-color: rgba(240, 246, 234, 0.6);
+}
+
+/* Destaques com folhas */
+.central .features {
+  background: transparent;
+  padding-block: 4rem 1rem;
+}
+.central .feature-grid > div {
+  border: 0;
+  background: var(--surface);
+  border-radius: 0 36px 0 36px;
+  padding: 1.5rem 1.5rem 1.6rem;
+}
+.central .section-heading h2::before,
+.central .features h2::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 0.8rem;
+  background: var(--primary);
+  border-radius: 0 16px 0 16px;
+}
+
+/* Áreas de atendimento */
+.central .offer-card {
+  border: 0;
+  padding: 1.9rem 1.6rem 1.6rem;
+  box-shadow: 0 0 0 2px var(--surface);
+  transition: box-shadow 0.2s;
+}
+.central .offer-card:hover {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.central .offer-icon {
+  background: var(--dark);
+  color: var(--lima);
+}
+.central .offer-card .tag {
+  color: var(--primary);
+  font-weight: 700;
+}
+.central-note {
+  background: var(--dark);
+  --ink: #f0f6ea;
+  --muted: #c9ddc4;
+  --primary: var(--lima);
+  --button-text: #0f2a1f;
+  color: #f0f6ea;
+  border-radius: 72px 0 72px 0;
+  margin-inline: clamp(0px, 3vw, 2.5rem);
+}
+.central-note .section-heading {
+  max-width: 62ch;
+}
+.central .contact-panel {
+  background: transparent;
+}
+.central .contact-panel .contact-grid {
+  background: var(--surface);
+  border-radius: 0 64px 0 64px;
+  padding: clamp(1.6rem, 4vw, 3.4rem);
+}
+.central summary {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.central footer {
+  border-radius: 64px 0 0 0;
+  margin-top: 2rem;
+}
+.central .float {
+  border-radius: 0 18px 0 18px;
+  background: var(--dark);
+  color: var(--lima);
+  border-color: var(--lima);
+}
+
 @media (max-width: 700px) {
-  .central .hero-inner {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    min-height: 0;
+  .central h1 {
+    font-size: clamp(2.7rem, 12vw, 3.8rem);
+  }
+  .central-hero {
+    border-radius: 0 0 40px 40px;
+  }
+  .central-hero .hero-inner {
+    padding-bottom: 3rem;
+  }
+  .central-hero .photo {
+    --image-radius: 0 80px 0 80px;
+    box-shadow: -8px 8px 0 var(--primary);
+  }
+  .central-note {
+    border-radius: 40px 0 40px 0;
+    margin-inline: 0;
+  }
+  .central .contact-panel .contact-grid {
+    border-radius: 0 36px 0 36px;
+  }
+  .central footer {
+    border-radius: 36px 0 0 0;
   }
 }
